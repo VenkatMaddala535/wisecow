@@ -2,14 +2,15 @@ apiVersion: networking.k8s.io/v1
 kind: Ingress
 metadata:
   name: wisecow
+  namespace: wisecow-venkat
 spec:
   ingressClassName: nginx
   tls:
     - hosts:
-        - wisecow.local
+        - wisecow-venkat.local
       secretName: wisecow-tls
   rules:
-    - host: wisecow.local
+    - host: wisecow-venkat.local
       http:
         paths:
           - path: /

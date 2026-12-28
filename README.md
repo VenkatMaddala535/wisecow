@@ -26,14 +26,15 @@ Requires a cluster with an NGINX ingress controller.
 ```bash
 openssl req -x509 -nodes -days 365 -newkey rsa:2048 \
   -keyout ~/wisecow.key -out ~/wisecow.crt \
-  -subj "/CN=wisecow.local" -addext "subjectAltName=DNS:wisecow.local"
-kubectl create secret tls wisecow-tls --key ~/wisecow.key --cert ~/wisecow.crt
+  -subj "/CN=wisecow-venkat.local" -addext "subjectAltName=DNS:wisecow-venkat.local"
+kubectl apply -f k8s/00-namespace.yaml
+kubectl -n wisecow-venkat create secret tls wisecow-tls --key ~/wisecow.key --cert ~/wisecow.crt
 kubectl apply -f k8s/
 ```
 
 ## Test TLS
 ```bash
-curl -kv --resolve wisecow.local:443:INGRESS_IP https://wisecow.local
+curl -kv --resolve wisecow-venkat.local:443:INGRESS_IP https://wisecow-venkat.local
 ```
 The certificate is self-signed, so `-k` is needed. The private key is not
 stored in this repo.
@@ -50,3 +51,16 @@ Every push to `main`:
 - TLS was tested separately on a three-node kubeadm cluster. TLS ends at the
   ingress; traffic from there to the pod is HTTP.
 - The container runs as a non-root user.
+
+
+## Problem 2: monitoring scripts
+Python 3, with no extra packages needed.
+```bash
+python3 scripts/system_health.py --cpu 80 --memory 80 --disk 80
+python3 scripts/app_health.py http://localhost:4499
+```
+- `system_health.py` checks CPU, memory, disk and process count. It logs to the
+  console and `system_health.log`. Raise `--processes` on busy servers.
+- `app_health.py` reports UP for HTTP 2xx/3xx, and DOWN for anything else or no
+  response. Use `--insecure` for self-signed certificates.
+- Both exit with 0 when healthy and 1 when not.

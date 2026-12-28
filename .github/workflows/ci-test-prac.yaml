@@ -1,0 +1,51 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read 
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with: "3.13"
+      - name: installing packages
+        run: pip install -r requirements-dev.txt
+      - name: lint testing
+        run: ruff check .
+
+
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ["3.11", "3.12", "3.13"]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: ${{matirx-pyuthon-version}}
+          cache: pip
+          cache-dependency-path: requirements.txt
+        run: 
+          - name: installing packages
+            run: pip install -r requirements.txt
+          - name: testinh
+            run: python -m pytest -v
+
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7  
+        with:
+          python-version :3.13
+      - name: pacaging
+        run: | 
+          mkdir dist/
+
