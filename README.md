@@ -64,3 +64,30 @@ python3 scripts/app_health.py http://localhost:4499
 - `app_health.py` reports UP for HTTP 2xx/3xx, and DOWN for anything else or no
   response. Use `--insecure` for self-signed certificates.
 - Both exit with 0 when healthy and 1 when not.
+
+
+
+## Screenshots
+
+### CI/CD pipeline
+Build and deploy jobs passing on GitHub Actions.
+
+<img width="1905" height="1144" alt="cicd" src="https://github.com/user-attachments/assets/1f57d46e-9f2d-41d6-a401-755b1c196791" />
+
+### Running on Kubernetes
+Two replicas and the Service in a dedicated namespace.
+
+<img width="757" height="155" alt="pods_and_services" src="https://github.com/user-attachments/assets/311ac684-17c8-4f65-9b82-e891d3c5cc64" />
+
+
+### HTTPS with TLS
+The ingress serves the app with the self-signed certificate.
+
+<img width="1209" height="1055" alt="https_test" src="https://github.com/user-attachments/assets/a1759272-bd7c-4e01-8dae-4e565d523229" />
+
+
+### Monitoring scripts
+The memory limit was lowered to 10% to trigger an alert, and port 9999 is unused
+on purpose to show a DOWN result.
+
+<img width="1098" height="286" alt="monitering_scripts" src="https://github.com/user-attachments/assets/c6401617-b871-4585-9f40-893388affb71" />
