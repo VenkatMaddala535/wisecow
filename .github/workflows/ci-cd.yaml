@@ -24,3 +24,21 @@ jobs:
           tags: |
             ${{ env.IMAGE }}:latest
             ${{ env.IMAGE }}:${{ github.sha }}
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: helm/kind-action@v1
+      - name: Deploy new image
+        run: |
+          kubectl apply -f k8s/deployment.yaml -f k8s/service.yaml
+          kubectl set image deployment/wisecow wisecow=$IMAGE:${{ github.sha }}
+          kubectl rollout status deployment/wisecow --timeout=180s
+      - name: Test the app
+        run: |
+          kubectl port-forward svc/wisecow 8080:80 &
+          sleep 5
+          curl -fsS --max-time 10 http://localhost:8080
